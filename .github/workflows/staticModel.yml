@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estate Hub 3D Model - DeepSite</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #000; font-family: Arial, sans-serif; }
+        #app { position: relative; width: 100vw; height: 100vh; }
+        #info { position: absolute; top: 10px; left: 10px; color: #fff; z-index: 10; }
+        #legend { position: absolute; top: 10px; right: 10px; color: #fff; padding: 10px; background: rgba(0, 0, 0, 0.7); z-index: 10; }
+        .popup {
+            position: absolute; display: none; background: #fff; padding: 10px; border: 1px solid #ccc; border-radius: 5px; max-width: 200px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5); z-index: 20;
+        }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="info">Use mouse to rotate, zoom, and pan. Hover over nodes for details. (Updated: 11:58 AM EDT, Sep 24, 2025)</div>
+        <div id="legend">
+            <h3>Legend</h3>
+            <p>🟡 Hub: Estate Hub (Gold) - Trust Creation Point</p>
+            <p>🔴 Layer 1: Estate Creation & Status (Light Coral)</p>
+            <p>🟠 Layer 2: Trust & Fiduciary Structure (Orange)</p>
+            <p>🔵 Layer 3: Commercial & Financial Overlay (Light Sky Blue)</p>
+            <p>🟢 Layer 4: Financial Administration & Collateralization (Light Green)</p>
+            <p>🟣 Layer 5: Remedy & Equity Instruments (Violet)</p>
+            <p>⚫ Layer 6: Administrative Framework (Light Grey)</p>
+        </div>
+        <div id="popup" class="popup"></div>
+    </div>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.150.1/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.150.1/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // Scene Setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('app').appendChild(renderer.domElement);
+
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        document.getElementById('app').appendChild(labelRenderer.domElement);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x404040, 1);
+        scene.add(ambientLight);
+        const pointLight = new THREE.PointLight(0xffffff, 1, 100);
+        pointLight.position.set(0, 0, 0);
+        scene.add(pointLight);
+
+        // Background with subtle grid
+        const gridHelper = new THREE.GridHelper(100, 100, 0x888888, 0x444444);
+        scene.add(gridHelper);
+
+        // Central Hub
+        const hubGeometry = new THREE.SphereGeometry(1, 32, 32);
+        const hubMaterial = new THREE.MeshLambertMaterial({ color: 0xFFD700 });
+        const hub = new THREE.Mesh(hubGeometry, hubMaterial);
+        hub.position.set(0, 0, 0);
+        scene.add(hub);
+
+        const hubLabelDiv = document.createElement('div');
+        hubLabelDiv.className = 'label';
+        hubLabelDiv.textContent = 'Estate Hub';
+        hubLabelDiv.style.color = '#FFD700';
+        const hubLabel = new CSS2DObject(hubLabelDiv);
+        hubLabel.position.set(0, 2, 0);
+        hub.add(hubLabel);
+
+        // Node Data and Layers
+        const layers = [
+            { color: 0xF08080, radius: 5, nodes: [
+                { name: 'Cestui Que Vie Act (1666)', desc: 'Presumption of death & trust control.', steps: '1. Identify presumption (ref: Cestui Que Vie Act). 2. Rebut via affidavit (ref: Common Law Handbook). 3. Restore status (ref: Administrative Procedure Act).' },
+                { name: 'Tyndale’s New Testament (1526)', desc: 'Vernacular scripture → conscience, covenant, trust.', steps: '1. Study covenant principles (ref: Geneva Bible). 2. Apply to trust formation (ref: Trusts – Common Law).' },
+                { name: 'Geneva Bible (1560)', desc: 'Early law–religion integration of duty/authority.', steps: '1. Reference duty clauses (ref: Code of Canon Law). 2. Integrate into fiduciary duties (ref: Trust Account Manual).' },
+                { name: 'Two Treatises of Government (Locke, 1689)', desc: 'Natural rights, property, and government as fiduciary trust.', steps: '1. Claim natural rights (ref: Bill of Rights). 2. Form trust (ref: Uniform Trust Code).' },
+                { name: 'Bill of Rights (1791)', desc: 'Codifies natural rights and limits government intrusion.', steps: '1. Invoke amendments (ref: Federal Rules of Civil Procedure). 2. Challenge intrusions (ref: Administrative Procedure Act).' },
+                { name: 'Coinage Act (1792)', desc: 'Establishes lawful money of account & Mint.', steps: '1. Use specie (ref: National Bank Act). 2. Settle accounts (ref: Treasury Green Book).' },
+                { name: 'National Bank Act (1864)', desc: 'Bond-collateralized national currency.', steps: '1. Pledge collateral (ref: 31 CFR Part 380). 2. Administer via FRB (ref: Philly Borrower In Custody).' },
+                { name: 'DC Organic Act (1871)', desc: 'Corporate overlay of government.', steps: '1. Identify corporate status (ref: Black’s Law Dictionary). 2. Opt out via remedy (ref: Doctrine of Merger).' },
+                { name: 'Treaty of Versailles (1919) / Peace with Germany (1921)', desc: 'International settlement frameworks.', steps: '1. Reference treaties (ref: U.S. Treaty of Peace). 2. Apply to estate settlements (ref: UNCITRAL).' },
+                { name: 'Social Security Act (1935)', desc: 'Assignment into public trust system.', steps: '1. Review assignment (ref: SSA POMS). 2. Discharge (ref: IRS Publication 4681).' },
+                { name: 'Coinage Act (1965)', desc: 'Transition from specie-backed → fiat legal tender.', steps: '1. Understand fiat (ref: Law Merchant Treatise). 2. Use promissory notes (ref: Promissory Note as Substitute).' },
+                { name: 'Code of Canon Law (1983)', desc: 'Ecclesiastical administration of persons.', steps: '1. Apply canon rules (ref: Code of Canon Law). 2. Integrate with civil (ref: Common Law Handbook).' },
+                { name: 'Registration of Births and Deaths Act (1969, India)', desc: 'Comparative statutory registration framework.', steps: '1. Register birth (ref: Act). 2. Obtain certificate (ref: Vital Records guidelines).' },
+                { name: 'BABIES Act (2016)', desc: 'Modern statutory framework for “care obligations.”', steps: '1. Comply with care (ref: BABIES Act). 2. Administer estate (ref: Uniform Probate Code).' },
+                { name: 'Legal Representatives’ Suits Act (1855)', desc: 'Standing of legal reps in estate actions.', steps: '1. Establish standing (ref: Act). 2. File suit (ref: Federal Rules of Civil Procedure).' }
+            ]},
+            { color: 0xFFA500, radius: 10, nodes: [
+                { name: 'Trust Indenture Act (1939)', desc: 'Governs bond trustees & indentures.', steps: '1. Draft indenture (ref: Trust Indenture Act). 2. Appoint trustee (ref: Uniform Trust Code). 3. File with SEC (ref: Administrative Procedure Act).' },
+                { name: 'Trust Account Manual', desc: 'Federal guidance on trust accounts.', steps: '1. Set up account (ref: Manual). 2. Maintain records (ref: GAAP 2009). 3. Audit (ref: Government Auditing Standards).' },
+                { name: 'Uniform Trust Code', desc: 'Uniform rules on trusts.', steps: '1. Adopt code (ref: UTC). 2. Assign duties (ref: Common Law Handbook). 3. Enforce (ref: Minnesota Rule 220).' },
+                { name: 'Uniform Probate Code (2023)', desc: 'Model law on succession.', steps: '1. Apply code (ref: UPC). 2. File will (ref: Pennsylvania Title 20). 3. Distribute estate (ref: Wills, Estates & Succession).' },
+                { name: 'Pennsylvania Title 20', desc: 'Decedents, Estates, Fiduciaries.', steps: '1. Follow state law (ref: Title 20). 2. Appoint fiduciary (ref: Delaware Title 12). 3. Administer estate (ref: Uniform Probate Code).' },
+                { name: 'Delaware Title 12 (Principal & Income Act)', desc: 'Fiduciary relations in estates.', steps: '1. Allocate income (ref: Title 12). 2. Report to beneficiaries (ref: Trust Account Manual). 3. Comply with IRS (ref: IRS Internal Revenue Manual).' },
+                { name: 'American Jurisprudence – Bonds', desc: 'Doctrinal estate & fiduciary reference.', steps: '1. Study bonds (ref: AJ). 2. Apply to trust (ref: Trust Indenture Act). 3. Secure with collateral (ref: 31 CFR Part 380).' },
+                { name: 'Common Law Handbook', desc: 'Principles of fiduciary duty.', steps: '1. Learn duties (ref: Handbook). 2. Apply to trust (ref: Uniform Trust Code). 3. Enforce via court (ref: Federal Rules of Civil Procedure).' },
+                { name: 'Black’s Law Dictionary (4th & 6th)', desc: 'Legal language & estate definitions.', steps: '1. Define terms (ref: Black’s). 2. Use in filings (ref: PA Code & Bulletin Style Manual). 3. Interpret laws (ref: Administrative Procedure Act).' },
+                { name: 'Minnesota Rule 220', desc: 'Judicial administration of estates.', steps: '1. Follow rule (ref: Rule 220). 2. File with court (ref: Uniform Probate Code). 3. Resolve disputes (ref: Federal Rules of Civil Procedure).' },
+                { name: 'Wills, Estates & Succession', desc: 'Comprehensive estate handling.', steps: '1. Draft will (ref: Wills). 2. Execute succession (ref: Uniform Probate Code). 3. Distribute assets (ref: Pennsylvania Title 20).' }
+            ]},
+            { color: 0x87CEFA, radius: 15, nodes: [
+                { name: 'Law Merchant Treatise', desc: 'Foundations of negotiable instruments.', steps: '1. Study principles (ref: Treatise). 2. Draft instruments (ref: Law Merchant – Negotiable Instruments). 3. Enforce rights (ref: UCC Article 8).' },
+                { name: 'Law Merchant – Negotiable Instruments', desc: 'Commercial paper governance.', steps: '1. Issue paper (ref: Instruments). 2. Verify holder (ref: Holder in Due Course Rule). 3. Settle electronically (ref: Electronic Fund Transfer Act).' },
+                { name: 'UCC Article 8 – Investment Securities', desc: 'Estate securities framework.', steps: '1. Register securities (ref: UCC Article 8). 2. Manage transfers (ref: ASC 860). 3. Report to IRS (ref: IRS Internal Revenue Manual).' },
+                { name: 'UCC Article 9 Revision (Cherokee)', desc: 'Secured transactions overlay.', steps: '1. File financing (ref: UCC Article 9). 2. Perfect security (ref: Revision). 3. Enforce lien (ref: U.S. Code Title 11).' },
+                { name: 'ASC 860 – Transfer & Servicing', desc: 'Accounting for securitizations.', steps: '1. Record transfer (ref: ASC 860). 2. Service assets (ref: GAAP 2009). 3. Audit (ref: Government Auditing Standards).' },
+                { name: 'U.S. Code Title 11 – Bankruptcy', desc: 'Federal bankruptcy overlay.', steps: '1. File petition (ref: Title 11). 2. Manage assets (ref: Uniform Probate Code). 3. Discharge debts (ref: IRS Publication 4681).' },
+                { name: 'GAAP (2009) & Accounting Principles (All-in-One)', desc: 'Accounting standards.', steps: '1. Apply GAAP (ref: GAAP 2009). 2. Maintain books (ref: Accounting – All in One). 3. Audit (ref: Government Auditing Standards).' },
+                { name: 'IRS Internal Revenue Manual (2019)', desc: 'Debt/tax administration.', steps: '1. File returns (ref: Manual). 2. Report income (ref: IRS Publication 4681). 3. Resolve disputes (ref: Federal Rules of Civil Procedure).' },
+                { name: 'IRS Publication 4681', desc: 'Cancellation of debt income/discharge.', steps: '1. Report cancellation (ref: Publication 4681). 2. Adjust tax (ref: IRS Internal Revenue Manual). 3. Claim exemption (ref: U.S. Code Title 11).' },
+                { name: 'Government Auditing Standards', desc: 'Oversight of fiduciary & public funds.', steps: '1. Conduct audit (ref: Standards). 2. Report findings (ref: OMB Circular A-123). 3. Enforce compliance (ref: Administrative Procedure Act).' },
+                { name: 'History of Annuities in the U.S.', desc: 'Estates → annuities → collateralization.', steps: '1. Study history (ref: History). 2. Structure annuity (ref: Trust Indenture Act). 3. Secure with collateral (ref: 31 CFR Part 380).' },
+                { name: 'Consumer Credit Act (1974)', desc: 'Credit instruments framework.', steps: '1. Comply with Act (ref: Act). 2. Issue credit (ref: Law Merchant – Negotiable Instruments). 3. Enforce rights (ref: Holder in Due Course Rule).' },
+                { name: 'Holder in Due Course Rule', desc: 'Priority & rights of commercial paper holders.', steps: '1. Verify holder status (ref: Rule). 2. Enforce payment (ref: UCC Article 8). 3. Resolve disputes (ref: Federal Rules of Civil Procedure).' },
+                { name: 'Electronic Fund Transfer Act', desc: 'Electronic settlement rights.', steps: '1. Initiate transfer (ref: Act). 2. Verify transaction (ref: FAST Book I–III). 3. Resolve errors (ref: Consumer Credit Act).' },
+                { name: 'Company Seals Act', desc: 'Authentication of instruments.', steps: '1. Apply seal (ref: Act). 2. Authenticate document (ref: PA Code & Bulletin Style Manual). 3. Record with court (ref: Federal Register Act).' }
+            ]},
+            { color: 0x90EE90, radius: 20, nodes: [
+                { name: '31 CFR Part 202 – Depositaries & Financial Agents', desc: 'Depositaries & financial agents of U.S.', steps: '1. Designate agent (ref: CFR). 2. Manage deposits (ref: Treasury Green Book). 3. Audit (ref: Government Auditing Standards).' },
+                { name: '31 CFR Part 380 – Collateral Acceptability & Valuation', desc: 'Collateral acceptability & valuation.', steps: '1. Assess collateral (ref: CFR). 2. Value assets (ref: FAST Book I–III). 3. Pledge to Treasury (ref: Treasury Gold Book).' },
+                { name: '31 CFR Part 225 – Bonds Securing Public Obligations', desc: 'Bonds securing public obligations.', steps: '1. Issue bonds (ref: CFR). 2. Secure obligations (ref: Surety Bond Essentials). 3. Report to FRB (ref: Federal Reserve Bank – FAM).' },
+                { name: 'Surety Bond Essentials', desc: 'Fiduciary/contractual risk guarantee.', steps: '1. Obtain bond (ref: Essentials). 2. File with court (ref: Uniform Probate Code). 3. Enforce guarantee (ref: 31 CFR Part 225).' },
+                { name: 'Collateral Guide – Public Funds', desc: 'Rules for secured public deposits.', steps: '1. Secure funds (ref: Guide). 2. Monitor collateral (ref: 31 CFR Part 380). 3. Report to Treasury (ref: FAST Book I–III).' },
+                { name: 'Collateral Guide – Surety Bonds', desc: 'Collateral alternatives to bonds.', steps: '1. Use collateral (ref: Guide). 2. Substitute bond (ref: 31 CFR Part 225). 3. Validate with FRB (ref: Philly Borrower In Custody).' },
+                { name: 'Philly Borrower-In-Custody (FRB)', desc: 'Custody of pledged collateral.', steps: '1. Pledge collateral (ref: FRB). 2. Monitor custody (ref: Federal Reserve Bank – FAM). 3. Report to Treasury (ref: Treasury Green Book).' },
+                { name: 'Treasury Green Book', desc: 'Federal payments system.', steps: '1. Follow guidelines (ref: Green Book). 2. Process payments (ref: FAST Book I–III). 3. Audit transactions (ref: OMB Circular A-123).' },
+                { name: 'Treasury Gold Book', desc: 'Check reclamation.', steps: '1. Initiate reclamation (ref: Gold Book). 2. Verify checks (ref: Federal Reserve Bank – FAM). 3. Report to Treasury (ref: FAST Book I–III).' },
+                { name: 'Federal Reserve Bank – FAM', desc: 'Reserve accounting.', steps: '1. Maintain accounts (ref: FAM). 2. Report to FRB (ref: Philly Borrower In Custody). 3. Audit (ref: Government Auditing Standards).' },
+                { name: 'FAST Book I–III', desc: 'Treasury account mapping.', steps: '1. Map accounts (ref: FAST Book). 2. Reconcile transactions (ref: Treasury Green Book). 3. Report to OMB (ref: OMB Circular A-11).' },
+                { name: 'BCBS Basel III Framework', desc: 'Global capital & liquidity standards.', steps: '1. Comply with Basel III (ref: Framework). 2. Assess capital (ref: GAAP 2009). 3. Report to regulators (ref: SEC Enforcement Manual).' },
+                { name: '2023 Merger Guidelines (DOJ/FTC)', desc: 'Consolidation oversight.', steps: '1. Review guidelines (ref: Guidelines). 2. File merger (ref: Federal Register Act). 3. Comply with FTC (ref: Administrative Procedure Act).' },
+                { name: 'Federal Assets Sale & Transfer Act (2016)', desc: 'Asset disposition rules.', steps: '1. Identify assets (ref: Act). 2. Transfer ownership (ref: Uniform Probate Code). 3. Report sale (ref: Treasury Green Book).' }
+            ]},
+            { color: 0xEE82EE, radius: 25, nodes: [
+                { name: 'Promissory Note as Substitute for Money', desc: 'Negotiable credit as money.', steps: '1. Issue note (ref: Note). 2. Endorse to holder (ref: Law Merchant – Negotiable Instruments). 3. Settle debt (ref: UNCITRAL).' },
+                { name: 'A Treatise on Equity Jurisprudence', desc: 'Equity doctrines.', steps: '1. Study doctrines (ref: Treatise). 2. Apply to trust (ref: Trusts – Common Law). 3. Seek remedy (ref: A Treatise on Equity Pleading).' },
+                { name: 'A Treatise on Equity Pleading & Practice', desc: 'Equity procedures.', steps: '1. File pleading (ref: Treatise). 2. Follow practice (ref: A Treatise on Suits in Chancery). 3. Obtain remedy (ref: Federal Rules of Civil Procedure).' },
+                { name: 'A Treatise on Suits in Chancery (Gibson, 1907)', desc: 'Equity litigation practice.', steps: '1. Initiate suit (ref: Treatise). 2. Follow chancery rules (ref: A Treatise on Equity Pleading). 3. Enforce judgment (ref: Administrative Procedure Act).' },
+                { name: 'Trusts – Common Law & IRC 501(c)(3)/4947', desc: 'Charitable vs. private trust rules.', steps: '1. Classify trust (ref: Trusts). 2. Comply with IRC (ref: IRS Internal Revenue Manual). 3. File with IRS (ref: Administrative Procedure Act).' },
+                { name: 'Doctrine of Merger (Land/Trusts)', desc: 'Unity of legal & equitable title.', steps: '1. Identify merger (ref: Doctrine). 2. Collapse trust (ref: Uniform Trust Code). 3. Reorganize estate (ref: Doctrine of Estates).' },
+                { name: 'Doctrine of Estates', desc: 'Feudal layering of estates.', steps: '1. Study layering (ref: Doctrine). 2. Apply to trust (ref: Common Law Handbook). 3. Administer succession (ref: Uniform Probate Code).' },
+                { name: 'UNCITRAL – Bills of Exchange & Promissory Notes', desc: 'International instruments.', steps: '1. Draft instrument (ref: UNCITRAL). 2. Endorse globally (ref: Law Merchant – Negotiable Instruments). 3. Enforce internationally (ref: Federal Rules of Civil Procedure).' },
+                { name: 'Principles of Consideration', desc: 'Foundation of contractual obligations.', steps: '1. Define consideration (ref: Principles). 2. Include in contract (ref: Law Merchant Treatise). 3. Enforce agreement (ref: UCC Article 8).' },
+                { name: 'National Banks Act (as Remedy Tie)', desc: 'Bank failures, receiverships.', steps: '1. Identify failure (ref: Act). 2. Appoint receiver (ref: U.S. Code Title 11). 3. Distribute assets (ref: Uniform Probate Code).' }
+            ]},
+            { color: 0xD3D3D3, radius: 30, nodes: [
+                { name: 'Administrative Procedure Act (5 U.S.C.)', desc: 'Rulemaking & remedy process.', steps: '1. File petition (ref: APA). 2. Follow rulemaking (ref: Federal Register Act). 3. Seek remedy (ref: Federal Rules of Civil Procedure).' },
+                { name: 'PA Code & Bulletin Style Manual', desc: 'Notice & filing standards.', steps: '1. Follow manual (ref: Manual). 2. File notice (ref: Federal Register Act). 3. Comply with court (ref: Minnesota Rule 220).' },
+                { name: 'Federal Register Act (44 U.S.C. Ch. 15)', desc: 'Publication of regulations.', steps: '1. Publish rule (ref: Act). 2. Notify public (ref: PA Code & Bulletin Style Manual). 3. Enforce compliance (ref: Administrative Procedure Act).' },
+                { name: 'Federal Rules of Civil Procedure (2020)', desc: 'Litigation structure.', steps: '1. File complaint (ref: Rules). 2. Serve parties (ref: Rules). 3. Proceed to trial (ref: Minnesota Rule 220).' },
+                { name: 'OMB Circular A-11 (2024)', desc: 'Budget prep & execution.', steps: '1. Prepare budget (ref: Circular). 2. Execute funds (ref: Treasury Green Book). 3. Audit (ref: OMB Circular A-123).' },
+                { name: 'OMB Circular A-123 (1995)', desc: 'Internal control frameworks.', steps: '1. Establish controls (ref: Circular). 2. Monitor compliance (ref: Government Auditing Standards). 3. Report findings (ref: OMB Circular A-123 Appendix C).' },
+                { name: 'OMB Circular A-123 Appendix C (2016)', desc: 'Audit/remediation of payments.', steps: '1. Audit payments (ref: Appendix). 2. Remediate issues (ref: OMB Circular A-123). 3. Report to OMB (ref: OMB Circular A-11).' },
+                { name: 'SEC Enforcement Manual', desc: 'Regulatory oversight.', steps: '1. Review manual (ref: Manual). 2. Investigate violations (ref: Federal Rules of Civil Procedure). 3. Enforce penalties (ref: Administrative Procedure Act).' }
+            ]}
+        ];
+
+        // Create Nodes and Edges
+        const nodes = [];
+        const edges = [];
+        layers.forEach((layer, layerIndex) => {
+            const angleStep = (2 * Math.PI) / layer.nodes.length;
+            layer.nodes.forEach((node, i) => {
+                const theta = i * angleStep;
+                const x = layer.radius * Math.sin(theta);
+                const z = layer.radius * Math.cos(theta);
+                const y = 0; // Flat plane, adjust for 3D spiral if needed
+
+                const geometry = new THREE.SphereGeometry(0.3, 32, 32);
+                const material = new THREE.MeshLambertMaterial({ color: layer.color });
+                const sphere = new THREE.Mesh(geometry, material);
+                sphere.position.set(x, y, z);
+                scene.add(sphere);
+
+                const labelDiv = document.createElement('div');
+                labelDiv.className = 'label';
+                labelDiv.textContent = node.name;
+                labelDiv.style.color = '#fff';
+                const label = new CSS2DObject(labelDiv);
+                label.position.set(0, 1, 0);
+                sphere.add(label);
+
+                nodes.push({ mesh: sphere, data: node });
+
+                // Edge to Hub
+                const edgeGeometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(x, y, z)]);
+                const edgeMaterial = new THREE.LineBasicMaterial({ color: getEdgeColor(layerIndex) });
+                const edge = new THREE.Line(edgeGeometry, edgeMaterial);
+                scene.add(edge);
+                edges.push(edge);
+
+                // Cross-connections within Layer 1 (dotted red)
+                if (layerIndex === 0) {
+                    const nextI = (i + 1) % layer.nodes.length;
+                    const nextTheta = nextI * angleStep;
+                    const nextX = layer.radius * Math.sin(nextTheta);
+                    const nextZ = layer.radius * Math.cos(nextTheta);
+                    const crossEdgeGeometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), new THREE.Vector3(nextX, y, nextZ)]);
+                    const crossEdgeMaterial = new THREE.LineDashedMaterial({ color: 0xFF0000, dashSize: 0.2, gapSize: 0.1 });
+                    const crossEdge = new THREE.Line(crossEdgeGeometry, crossEdgeMaterial);
+                    crossEdge.computeLineDistances();
+                    scene.add(crossEdge);
+                }
+            });
+        });
+
+        function getEdgeColor(layerIndex) {
+            const colors = [0xFF0000, 0xFFA500, 0x0000FF, 0x00FF00, 0xFF00FF, 0x000000]; // Red, Orange, Blue, Green, Purple, Black
+            return layerIndex < colors.length ? colors[layerIndex] : 0xFFFFFF;
+        }
+
+        // Camera and Controls
+        camera.position.set(0, 0, 40);
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+
+        // Hover Popup
+        const popup = document.getElementById('popup');
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        function onMouseMove(event) {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(nodes.map(n => n.mesh));
+
+            if (intersects.length > 0) {
+                const intersected = intersects[0].object;
+                const node = nodes.find(n => n.mesh === intersected);
+                popup.style.display = 'block';
+                popup.style.left = (event.clientX + 10) + 'px';
+                popup.style.top = (event.clientY + 10) + 'px';
+                popup.innerHTML = `<strong>${node.data.name}</strong><br>${node.data.desc}<br><br><strong>Steps:</strong><br>${node.data.steps}`;
+            } else {
+                popup.style.display = 'none';
+            }
+        }
+
+        window.addEventListener('mousemove', onMouseMove, false);
+
+        // Animation
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            labelRenderer.render(scene, camera);
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Resize Handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
